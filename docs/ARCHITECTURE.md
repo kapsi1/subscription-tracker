@@ -67,7 +67,7 @@ Built with **NestJS** (modular architecture) using **Prisma** for database acces
 
 | Module | Endpoints | Description |
 |--------|-----------|-------------|
-| `auth` | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/verify-email`, `POST /auth/resend-verification`, `GET /auth/google`, `GET /auth/google/callback` | Authentication (local + Google OAuth) |
+| `auth` | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/verify-email`, `POST /auth/resend-verification`, `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/demo` | Authentication (local + Google OAuth) and demo sessions |
 | `users` | `GET /users/me`, `PATCH /users/me`, `PATCH /users/me/password`, `PATCH /users/me/email`, `DELETE /users/me` | User profile management |
 | `subscriptions` | `GET /subscriptions`, `POST /subscriptions`, `GET /subscriptions/:id`, `PATCH /subscriptions/:id`, `DELETE /subscriptions/:id` | Subscription CRUD |
 | `dashboard` | `GET /dashboard/summary`, `GET /dashboard/forecast` | Cost aggregation & forecasting |
@@ -114,6 +114,16 @@ User
 |------|--------|
 | `BillingCycle` | `monthly`, `yearly`, `custom` |
 | `AlertType` | `email`, `webpush` |
+
+## Demo Mode
+
+The login page offers **Try the demo**, which lets anyone explore the app without an account:
+
+- `POST /auth/demo` (`DemoService`, `backend/src/demo/`) creates a temporary user with `isDemo = true`, an undeliverable `demo-<uuid>@demo.invalid` email and synthetic data built relative to today (`demo-data.ts`, which reuses `calculateNextBillingDate`). It returns only an access token that expires after `DEMO_TTL_HOURS`; refresh is refused for demo users.
+- The frontend keeps the demo token and every client-side preference (accent, theme, language) in **`sessionStorage`** (`frontend/src/lib/demo-session.ts`), never in `localStorage` or the SSR `accessToken` cookie. Closing the tab ends the demo, and a real account signed in in another tab is never replaced. The theme is applied through next-themes' `forcedTheme` (`AppThemeProvider`) because next-themes always persists `setTheme` to `localStorage`.
+- Everything else (subscriptions, payments, categories, settings) goes through the regular API, so the demo behaves exactly like the real app.
+- `DemoRestrictedGuard` returns `403 DEMO_RESTRICTED` for password/email changes, push subscriptions and test emails. All notification crons skip demo users.
+- **End demo** deletes the demo user immediately; abandoned demos are removed by an hourly cleanup cron (`ON DELETE CASCADE` removes their data).
 
 ## Authentication Flow
 

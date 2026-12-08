@@ -53,6 +53,8 @@ export class AlertsService {
         subscription: {
           isActive: true,
           reminderEnabled: true,
+          // Demo users are synthetic: never send them anything.
+          user: { isDemo: false },
         },
       },
       include: {
@@ -174,6 +176,7 @@ export class AlertsService {
     const usersWithBudget = await this.prisma.user.findMany({
       where: {
         monthlyBudget: { not: null },
+        isDemo: false,
       },
     });
 
@@ -272,7 +275,7 @@ export class AlertsService {
     });
 
     const users = await this.prisma.user.findMany({
-      where: { emailNotifications: true, previousWeekReport: true },
+      where: { emailNotifications: true, previousWeekReport: true, isDemo: false },
     });
 
     for (const user of users) {
@@ -313,7 +316,7 @@ export class AlertsService {
     this.logger.log({ msg: 'Next week report scheduler started', event: 'next_week_report_start' });
 
     const users = await this.prisma.user.findMany({
-      where: { emailNotifications: true, nextWeekReport: true },
+      where: { emailNotifications: true, nextWeekReport: true, isDemo: false },
     });
 
     for (const user of users) {

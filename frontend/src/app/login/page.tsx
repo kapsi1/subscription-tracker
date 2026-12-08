@@ -1,7 +1,7 @@
 'use client';
 
 import axios from 'axios';
-import { Mail } from 'lucide-react';
+import { FlaskConical, Mail } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label';
 
 export default function LoginPage() {
   const { t, i18n } = useTranslation();
-  const { login, register, resendVerification } = useAuth();
+  const { login, register, resendVerification, startDemo } = useAuth();
   const [isLogin, setIsLogin] = useState(true);
   const [isRegistered, setIsRegistered] = useState(false);
   const [name, setName] = useState('');
@@ -24,6 +24,24 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showResend, setShowResend] = useState(false);
   const [lockTime, setLockTime] = useState(0);
+  const [isStartingDemo, setIsStartingDemo] = useState(false);
+
+  // "Create account" from the demo banner links here with ?mode=register.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('mode') === 'register') {
+      setIsLogin(false);
+    }
+  }, []);
+
+  const handleStartDemo = async () => {
+    setIsStartingDemo(true);
+    try {
+      await startDemo(i18n.language);
+    } catch {
+      toast.error(t('demo.startError'));
+      setIsStartingDemo(false);
+    }
+  };
 
   useEffect(() => {
     if (lockTime > 0) {
@@ -266,6 +284,20 @@ export default function LoginPage() {
                   {t('auth.social.google')}
                 </Button>
               </form>
+              <div className="mt-6 rounded-lg border border-dashed bg-muted/30 p-4 text-center space-y-3">
+                <p className="text-sm text-muted-foreground">{t('demo.tryHint')}</p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full h-11"
+                  onClick={handleStartDemo}
+                  disabled={isLoading || isStartingDemo}
+                  data-testid="start-demo"
+                >
+                  <FlaskConical className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {isStartingDemo ? t('demo.starting') : t('demo.tryButton')}
+                </Button>
+              </div>
             </CardContent>
           </>
         )}

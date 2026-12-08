@@ -11,6 +11,7 @@ import { ConfigService } from '@nestjs/config';
 import type { JwtSignOptions } from '@nestjs/jwt';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { DemoService } from '../demo/demo.service';
 import { EmailService } from '../notifications/email/email.service';
 import { UsersService } from '../users/users.service';
 
@@ -28,6 +29,7 @@ export class AuthService {
     private jwtService: JwtService,
     private configService: ConfigService,
     private emailService: EmailService,
+    private demoService: DemoService,
   ) {}
 
   async validateGoogleUser(googleProfile: GoogleProfile) {
@@ -66,6 +68,23 @@ export class AuthService {
     }
 
     return this.generateTokens(user.id, user.email);
+  }
+
+  /**
+   * Creates a temporary demo user with synthetic data. Only an access token is
+   * returned (no refresh token); it expires together with the demo user.
+   */
+  async startDemo(language: string) {
+    if (!this.demoService.isEnabled()) {
+      throw new NotFoundException('Demo mode is disabled');
+    }
+
+    const user = await this.demoService.createDemoUser(language);
+    const expiresIn = `${this.demoService.getTtlHours()}h` as JwtSignOptions['expiresIn'];
+    return {
+      accessToken: this.jwtService.sign({ sub: user.id, email: user.email }, { expiresIn }),
+      isDemo: true,
+    };
   }
 
   async register(registerDto: RegisterDto, isE2EOverride = false) {
@@ -255,7 +274,7 @@ export class AuthService {
       });
       const user = await this.usersService.findById(payload.sub);
 
-      if (!user || !user.isVerified) {
+      if (!user || !user.isVerified || user.isDemo) {
         throw new UnauthorizedException('Invalid refresh token');
       }
 

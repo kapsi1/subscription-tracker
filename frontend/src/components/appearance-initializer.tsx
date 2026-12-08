@@ -1,18 +1,19 @@
 'use client';
 
-import { useTheme } from 'next-themes';
 import { useEffect, useRef } from 'react';
+import { useAppTheme } from '@/components/app-theme-provider';
 import { useAuth } from '@/components/auth-provider';
 import { ACCENT_COLORS, applyAccentColor } from '@/lib/appearance-utils';
+import { appStorage } from '@/lib/demo-session';
 
 export function AppearanceInitializer() {
   const { user } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme } = useAppTheme();
   const isInitializedRef = useRef(false);
 
   // Initial load from localStorage for zero-flicker
   useEffect(() => {
-    const cached = localStorage.getItem('app-accent-color');
+    const cached = appStorage.getItem('app-accent-color');
     if (cached) {
       const found = ACCENT_COLORS.find((c) => c.name === cached);
       if (found) {
@@ -35,7 +36,7 @@ export function AppearanceInitializer() {
       const found = ACCENT_COLORS.find((c) => c.name === user.accentColor);
       if (found) {
         applyAccentColor(found);
-        localStorage.setItem('app-accent-color', found.name);
+        appStorage.setItem('app-accent-color', found.name);
       }
     }
 

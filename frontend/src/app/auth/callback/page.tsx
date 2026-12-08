@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAuth } from '@/components/auth-provider';
+import { setAuthTokens } from '@/lib/demo-session';
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -14,13 +15,9 @@ export default function AuthCallback() {
     const refreshToken = searchParams.get('refreshToken');
 
     if (accessToken) {
-      localStorage.setItem('accessToken', accessToken);
+      setAuthTokens(accessToken, refreshToken ?? undefined);
       // biome-ignore lint/suspicious/noDocumentCookie: intentional SSR auth cookie
       document.cookie = `accessToken=${accessToken}; path=/; max-age=31536000; SameSite=Lax`;
-
-      if (refreshToken) {
-        localStorage.setItem('refreshToken', refreshToken);
-      }
 
       fetchUser().then(() => {
         router.push('/dashboard');

@@ -38,7 +38,8 @@ The project is a **pnpm monorepo** using a modern TypeScript stack:
 
 | Module | Path | Responsibility |
 |--------|------|----------------|
-| `auth` | `src/auth/` | JWT auth, Google OAuth, email verification, password reset |
+| `auth` | `src/auth/` | JWT auth, Google OAuth, email verification, password reset, demo session start |
+| `demo` | `src/demo/` | Synthetic demo users: data builder, creation, hourly cleanup of expired ones |
 | `users` | `src/users/` | User profile, settings, account management, budget config |
 | `subscriptions` | `src/subscriptions/` | Subscription CRUD, billing date logic, JSON import/export |
 | `dashboard` | `src/dashboard/` | Summary stats, monthly payments, 12-month forecast |
@@ -54,7 +55,7 @@ The project is a **pnpm monorepo** using a modern TypeScript stack:
 | Route | File | Notes |
 |-------|------|-------|
 | `/` | `app/page.tsx` | Redirects to `/dashboard` or `/login` |
-| `/login` | `app/login/page.tsx` | Login + language selector |
+| `/login` | `app/login/page.tsx` | Login + language selector + "Try the demo" button |
 | `/dashboard` | `app/(dashboard)/dashboard/page.tsx` | Main dashboard with summary cards and calendar |
 | `/manage/subscriptions` | `app/(dashboard)/manage/subscriptions/page.tsx` | Main subscription management tab |
 | `/manage/categories` | `app/(dashboard)/manage/categories/page.tsx` | Category management sub-tab |
@@ -84,6 +85,7 @@ The project is a **pnpm monorepo** using a modern TypeScript stack:
 3. **Auth Flow**: Uses JWT. Google OAuth is supported. Email verification is enabled.
 4. **Email Templates**: HTML builders are in `backend/src/notifications/email/email-templates.ts`.
 5. **Analytics**: Uses `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID`.
+6. **Demo mode**: Never use `localStorage` directly for tokens or preferences — use `appStorage` / token helpers from `frontend/src/lib/demo-session.ts` (they switch to `sessionStorage` in a demo tab) and `useAppTheme()` instead of next-themes' `useTheme()`. New backend endpoints that reach the outside world (emails, push) need `DemoRestrictedGuard`; new crons must filter `isDemo: false`. See `docs/ARCHITECTURE.md#demo-mode`.
 
 ## 🌍 Translations (i18n)
 

@@ -37,11 +37,14 @@ model User {
   passwordResetTokenExpiresAt DateTime?
   recentAccentColors          String[]
   hasSeenManageHint           Boolean                 @default(false)
+  isDemo                      Boolean                 @default(false)
   categories                  Category[]
   defaultReminders            UserDefaultReminder[]
   paymentHistory              PaymentHistory[]
   pushSubscriptions           PushSubscription[]
   subscriptions               Subscription[]
+
+  @@index([isDemo, createdAt])
 }
 
 model Category {

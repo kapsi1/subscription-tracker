@@ -522,5 +522,18 @@
   "footer": {
     "madeBy": "Criado por Kamil Kapsiak.",
     "reportIssue": "Clique aqui para reportar um problema."
+  },
+  "demo": {
+    "tryButton": "Experimentar a demo",
+    "tryHint": "Sem criar conta: explore o SubTracker com dados de exemplo.",
+    "starting": "Iniciando a demo…",
+    "startError": "Não foi possível iniciar a demo. Tente novamente.",
+    "badge": "Demo",
+    "bannerText": "Você está vendo dados de exemplo. Todas as alterações serão perdidas ao fechar esta aba.",
+    "createAccount": "Criar conta",
+    "end": "Sair da demo",
+    "userName": "Usuário demo",
+    "profileTitle": "Conta demo",
+    "profileDesc": "Alterar a senha ou o e-mail e excluir a conta não estão disponíveis no modo demo. Crie uma conta gratuita para manter seus dados."
   }
 }

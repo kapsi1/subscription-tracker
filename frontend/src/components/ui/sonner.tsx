@@ -1,10 +1,10 @@
 'use client';
 
-import { useTheme } from 'next-themes';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
+import { useAppTheme } from '@/components/app-theme-provider';
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = 'system', resolvedTheme } = useTheme();
+  const { theme = 'system', resolvedTheme } = useAppTheme();
   const isLightTheme = (resolvedTheme ?? theme) === 'light';
 
   return (

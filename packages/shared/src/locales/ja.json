@@ -522,5 +522,18 @@
   "footer": {
     "madeBy": "Kamil Kapsiak 作。",
     "reportIssue": "問題を報告するにはこちらをクリック。"
+  },
+  "demo": {
+    "tryButton": "デモを試す",
+    "tryHint": "アカウント不要 — サンプルデータで SubTracker をお試しください。",
+    "starting": "デモを起動中…",
+    "startError": "デモを開始できませんでした。もう一度お試しください。",
+    "badge": "デモ",
+    "bannerText": "サンプルデータを表示しています。このタブを閉じると、すべての変更は失われます。",
+    "createAccount": "アカウントを作成",
+    "end": "デモを終了",
+    "userName": "デモユーザー",
+    "profileTitle": "デモアカウント",
+    "profileDesc": "デモモードでは、パスワードやメールアドレスの変更、アカウントの削除はできません。データを保存するには無料アカウントを作成してください。"
   }
 }

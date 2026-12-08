@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { DemoRestrictedGuard } from '../common/guards/demo-restricted.guard';
 import type { RequestWithUser } from '../common/interfaces/request.interface';
 import { EmailService } from '../notifications/email/email.service';
 import { WebPushService } from '../notifications/webpush/webpush.service';
@@ -60,6 +61,7 @@ export class UsersController {
     return this.usersService.updateSettings(req.user.userId, updateSettingsDto);
   }
 
+  @UseGuards(DemoRestrictedGuard)
   @Post('push-subscription')
   async savePushSubscription(@Req() req: RequestWithUser, @Body() subDto: PushSubscriptionDto) {
     return this.usersService.savePushSubscription(
@@ -76,6 +78,7 @@ export class UsersController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseGuards(DemoRestrictedGuard)
   @Post('test-push')
   async testPush(@Req() req: RequestWithUser, @Body() body: { delaySeconds?: number }) {
     this.assertTestEndpointsEnabled();
@@ -120,6 +123,7 @@ export class UsersController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseGuards(DemoRestrictedGuard)
   @Post('test-email')
   async testEmail(@Req() req: RequestWithUser, @Body() body: { lang?: string }) {
     this.assertTestEndpointsEnabled();
@@ -158,6 +162,7 @@ export class UsersController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseGuards(DemoRestrictedGuard)
   @Post('test-budget-email')
   async testBudgetEmail(@Req() req: RequestWithUser, @Body() body: { lang?: string }) {
     this.assertTestEndpointsEnabled();
@@ -197,6 +202,7 @@ export class UsersController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseGuards(DemoRestrictedGuard)
   @Post('test-daily-digest')
   async testDailyDigest(@Req() req: RequestWithUser, @Body() body: { lang?: string }) {
     this.assertTestEndpointsEnabled();
@@ -228,6 +234,7 @@ export class UsersController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseGuards(DemoRestrictedGuard)
   @Post('test-previous-week-report')
   async testPreviousWeekReport(@Req() req: RequestWithUser, @Body() body: { lang?: string }) {
     this.assertTestEndpointsEnabled();
@@ -259,6 +266,7 @@ export class UsersController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseGuards(DemoRestrictedGuard)
   @Post('test-next-week-report')
   async testNextWeekReport(@Req() req: RequestWithUser, @Body() body: { lang?: string }) {
     this.assertTestEndpointsEnabled();
@@ -290,6 +298,7 @@ export class UsersController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseGuards(DemoRestrictedGuard)
   @Patch('change-password')
   async changePassword(@Req() req: RequestWithUser, @Body() dto: ChangePasswordDto) {
     await this.usersService.changePassword(req.user.userId, dto.currentPassword, dto.newPassword);
@@ -297,6 +306,7 @@ export class UsersController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @UseGuards(DemoRestrictedGuard)
   @Patch('change-email')
   async changeEmail(@Req() req: RequestWithUser, @Body() dto: ChangeEmailDto) {
     await this.usersService.changeEmail(req.user.userId, dto.newEmail, dto.currentPassword);

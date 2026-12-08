@@ -1,8 +1,9 @@
-import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test, type TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
+import { DemoService } from '../demo/demo.service';
 import { EmailService } from '../notifications/email/email.service';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
@@ -15,6 +16,7 @@ describe('AuthService', () => {
   let jwtServiceMock: Record<string, jest.Mock>;
   let configServiceMock: Record<string, jest.Mock>;
   let emailServiceMock: Record<string, jest.Mock>;
+  let demoServiceMock: Record<string, jest.Mock>;
 
   const mockUser = {
     id: 'user-1',
@@ -58,6 +60,14 @@ describe('AuthService', () => {
       sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
     };
 
+    demoServiceMock = {
+      isEnabled: jest.fn().mockReturnValue(true),
+      getTtlHours: jest.fn().mockReturnValue(24),
+      createDemoUser: jest
+        .fn()
+        .mockResolvedValue({ id: 'demo-1', email: 'demo-x@demo.invalid', isDemo: true }),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
@@ -65,6 +75,7 @@ describe('AuthService', () => {
         { provide: JwtService, useValue: jwtServiceMock },
         { provide: ConfigService, useValue: configServiceMock },
         { provide: EmailService, useValue: emailServiceMock },
+        { provide: DemoService, useValue: demoServiceMock },
       ],
     }).compile();
 
@@ -188,6 +199,36 @@ describe('AuthService', () => {
       usersServiceMock.findById.mockResolvedValue(null);
 
       await expect(service.refreshTokens('orphan-token')).rejects.toThrow(UnauthorizedException);
+    });
+
+    it('should refuse to refresh tokens of a demo user', async () => {
+      jwtServiceMock.verify.mockReturnValue({ sub: 'demo-1' });
+      usersServiceMock.findById.mockResolvedValue({ ...mockUser, isDemo: true });
+
+      await expect(service.refreshTokens('demo-token')).rejects.toThrow(UnauthorizedException);
+    });
+  });
+
+  describe('startDemo', () => {
+    it('creates a demo user and returns only an access token expiring with the demo', async () => {
+      jwtServiceMock.sign.mockReturnValue('demo-access-token');
+
+      const result = await service.startDemo('pl');
+
+      expect(demoServiceMock.createDemoUser).toHaveBeenCalledWith('pl');
+      expect(jwtServiceMock.sign).toHaveBeenCalledWith(
+        { sub: 'demo-1', email: 'demo-x@demo.invalid' },
+        { expiresIn: '24h' },
+      );
+      expect(result).toEqual({ accessToken: 'demo-access-token', isDemo: true });
+      expect(result).not.toHaveProperty('refreshToken');
+    });
+
+    it('throws NotFoundException when demo mode is disabled', async () => {
+      demoServiceMock.isEnabled.mockReturnValue(false);
+
+      await expect(service.startDemo('en')).rejects.toThrow(NotFoundException);
+      expect(demoServiceMock.createDemoUser).not.toHaveBeenCalled();
     });
   });
 

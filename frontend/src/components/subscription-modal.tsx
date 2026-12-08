@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { isDemoSession } from '@/lib/demo-session';
 import { generateId } from '@/lib/id';
 import { registerServiceWorker, subscribeToPush } from '@/lib/push';
 import { useAuth } from './auth-provider';
@@ -118,6 +119,8 @@ export function SubscriptionModal({
   const [activeTab, setActiveTab] = useState('details');
 
   const handleRequestPushPermission = async (): Promise<boolean> => {
+    // Demo: allow choosing push reminders without a browser prompt; nothing is ever sent.
+    if (isDemoSession()) return true;
     try {
       await registerServiceWorker();
       const sub = await subscribeToPush();

@@ -380,3 +380,4 @@
 - [ ] Push notifications not working on Opera (desktop)
 - [ ] Push notifications not working when Chrome (desktop) is not running
 - [x] Add SEO (meta tags, sitemap.xml, etc.)
+- [x] Demo mode: "Try demo" button on the login page starts a session without an account. Synthetic data; all changes (data, settings) are temporary and lost when the browser tab is closed. Add unit and E2E tests.

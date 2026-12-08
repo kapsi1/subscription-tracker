@@ -1,5 +1,6 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { appStorage } from './demo-session';
 
 const SUPPORTED_LANGUAGES = ['en', 'pl', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'zh', 'ja', 'ko'];
 
@@ -40,9 +41,8 @@ function detectPreferredLanguage(): SupportedLanguage {
     return DEFAULT_LANGUAGE;
   }
 
-  const storage = window.localStorage;
-  const storedLanguage =
-    storage && typeof storage.getItem === 'function' ? storage.getItem(LANGUAGE_STORAGE_KEY) : null;
+  // Demo sessions keep the language per tab (sessionStorage), see demo-session.ts.
+  const storedLanguage = appStorage.getItem(LANGUAGE_STORAGE_KEY);
   if (storedLanguage) {
     return normalizeLanguage(storedLanguage);
   }
@@ -63,12 +63,7 @@ function persistLanguage(language: SupportedLanguage) {
     return;
   }
 
-  const storage = window.localStorage;
-  if (!storage || typeof storage.setItem !== 'function') {
-    return;
-  }
-
-  storage.setItem(LANGUAGE_STORAGE_KEY, language);
+  appStorage.setItem(LANGUAGE_STORAGE_KEY, language);
 }
 
 async function ensureLanguageResources(language: SupportedLanguage) {

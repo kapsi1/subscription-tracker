@@ -127,6 +127,32 @@ describe('AlertsService', () => {
     });
   });
 
+  describe('demo users', () => {
+    it('excludes demo users from reminders', async () => {
+      prismaMock.alert.findMany.mockResolvedValue([]);
+      await service.handleCron();
+
+      expect(prismaMock.alert.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            subscription: expect.objectContaining({ user: { isDemo: false } }),
+          }),
+        }),
+      );
+    });
+
+    it('excludes demo users from budget alerts and weekly reports', async () => {
+      await service.handleBudgetAlertsCron();
+      await service.handlePreviousWeekReportCron();
+      await service.handleNextWeekReportCron();
+
+      for (const [args] of prismaMock.user.findMany.mock.calls) {
+        expect(args.where.isDemo).toBe(false);
+      }
+      expect(prismaMock.user.findMany).toHaveBeenCalledTimes(3);
+    });
+  });
+
   it('runs the reminder scheduler once per day', () => {
     const schedule = Reflect.getMetadata('SCHEDULE_CRON_OPTIONS', service.handleCron);
 

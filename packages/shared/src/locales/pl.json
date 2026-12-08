@@ -529,5 +529,18 @@
   "footer": {
     "madeBy": "Stworzone przez Kamila Kapsiaka.",
     "reportIssue": "Kliknij tutaj, aby zgłosić problem."
+  },
+  "demo": {
+    "tryButton": "Wypróbuj demo",
+    "tryHint": "Bez zakładania konta — poznaj SubTracker na przykładowych danych.",
+    "starting": "Uruchamianie demo…",
+    "startError": "Nie udało się uruchomić demo. Spróbuj ponownie.",
+    "badge": "Demo",
+    "bannerText": "Przeglądasz przykładowe dane. Wszystkie zmiany znikną po zamknięciu tej karty.",
+    "createAccount": "Załóż konto",
+    "end": "Zakończ demo",
+    "userName": "Użytkownik demo",
+    "profileTitle": "Konto demo",
+    "profileDesc": "Zmiana hasła, e-maila i usunięcie konta są niedostępne w trybie demo. Załóż darmowe konto, aby zachować swoje dane."
   }
 }

@@ -519,5 +519,18 @@
   "footer": {
     "madeBy": "Made by Kamil Kapsiak.",
     "reportIssue": "Click here to report an issue."
+  },
+  "demo": {
+    "tryButton": "Try the demo",
+    "tryHint": "No account needed — explore SubTracker with sample data.",
+    "starting": "Starting demo…",
+    "startError": "Could not start the demo. Please try again.",
+    "badge": "Demo",
+    "bannerText": "You're browsing sample data. All changes are lost when you close this tab.",
+    "createAccount": "Create account",
+    "end": "End demo",
+    "userName": "Demo User",
+    "profileTitle": "Demo account",
+    "profileDesc": "Changing your password or email and deleting the account are unavailable in demo mode. Create a free account to keep your data."
   }
 }

@@ -117,6 +117,7 @@ export class PaymentsService {
             id: { in: userIdsWithPayments },
             dailyDigest: true,
             emailNotifications: true,
+            isDemo: false,
           },
           include: {
             subscriptions: {

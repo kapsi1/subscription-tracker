@@ -3,15 +3,16 @@
 import { COLORS, type ColorsConfig, getAccentColor } from '@subtracker/shared';
 import type { TFunction } from 'i18next';
 import { Monitor, Moon, Palette, Pipette, Sun } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useAppTheme } from '@/components/app-theme-provider';
 import { useAuth } from '@/components/auth-provider';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/components/ui/utils';
 import api from '@/lib/api';
 import { ACCENT_COLORS, type AccentColorType, applyAccentColor } from '@/lib/appearance-utils';
+import { appStorage } from '@/lib/demo-session';
 
 // Memoized Theme Selector
 const ThemeSelector = React.memo(
@@ -123,7 +124,7 @@ export function AppearanceSection() {
   const { t } = useTranslation();
   const { searchQuery } = useSettingsSearch();
   const { user, fetchUser } = useAuth();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useAppTheme();
   const [currentAccent, setCurrentAccent] = useState<AccentColorType>(ACCENT_COLORS[0]);
   const [recentColors, setRecentColors] = useState<string[]>([]);
   const [mounted, setMounted] = useState(false);
@@ -132,8 +133,8 @@ export function AppearanceSection() {
 
   useEffect(() => {
     setMounted(true);
-    const cached = localStorage.getItem('app-accent-color');
-    const history = localStorage.getItem('app-accent-history');
+    const cached = appStorage.getItem('app-accent-color');
+    const history = appStorage.getItem('app-accent-history');
     if (history) {
       try {
         setRecentColors(JSON.parse(history).slice(0, 4));
@@ -171,13 +172,13 @@ export function AppearanceSection() {
         };
         setCurrentAccent(custom);
         applyAccentColor(custom);
-        localStorage.setItem('app-accent-color', user.accentColor);
+        appStorage.setItem('app-accent-color', user.accentColor);
       } else {
         const found = ACCENT_COLORS.find((c) => c.name === user.accentColor);
         if (found) {
           setCurrentAccent(found);
           applyAccentColor(found);
-          localStorage.setItem('app-accent-color', found.name);
+          appStorage.setItem('app-accent-color', found.name);
         }
       }
     }
@@ -205,7 +206,7 @@ export function AppearanceSection() {
       setCurrentAccent(accent);
       applyAccentColor(accent);
 
-      localStorage.setItem('app-accent-color', accent.name);
+      appStorage.setItem('app-accent-color', accent.name);
       api
         .patch('/users/settings', { accentColor: accent.name })
         .then(() => fetchUser())
@@ -223,12 +224,12 @@ export function AppearanceSection() {
         setRecentColors((prev) => {
           const filtered = prev.filter((c) => c !== hex);
           updatedHistory = [hex, ...filtered].slice(0, 4);
-          localStorage.setItem('app-accent-history', JSON.stringify(updatedHistory));
+          appStorage.setItem('app-accent-history', JSON.stringify(updatedHistory));
           return updatedHistory as string[];
         });
       }
 
-      localStorage.setItem('app-accent-color', hex);
+      appStorage.setItem('app-accent-color', hex);
       try {
         await api.patch('/users/settings', {
           accentColor: hex,
@@ -281,7 +282,7 @@ export function AppearanceSection() {
       latestUnsavedHexRef.current = null;
       pickerHexRef.current = null;
       // Save color only — do not update recent colors list
-      localStorage.setItem('app-accent-color', hex);
+      appStorage.setItem('app-accent-color', hex);
       api
         .patch('/users/settings', { accentColor: hex })
         .then(() => fetchUser())

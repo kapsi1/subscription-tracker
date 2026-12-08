@@ -8,9 +8,9 @@ import {
   type AccentColor as SharedAccentColor,
 } from '@subtracker/shared';
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAppTheme } from '@/components/app-theme-provider';
 import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/components/ui/utils';
 import api from '@/lib/api';
+import { appStorage } from '@/lib/demo-session';
 
 interface AccentColor extends SharedAccentColor {
   name: string;
@@ -37,7 +38,7 @@ const ACCENT_COLORS: AccentColor[] = Object.entries(COLORS as ColorsConfig).map(
 export function AccentColorSwitcher() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useAppTheme();
   const [currentAccent, setCurrentAccent] = useState<AccentColor>(ACCENT_COLORS[0]);
   const [mounted, setMounted] = useState(false);
   const isInitializedRef = useRef(false);
@@ -95,7 +96,7 @@ export function AccentColorSwitcher() {
     setMounted(true);
 
     // Initial load from localStorage for zero-flicker (accent color only)
-    const cached = localStorage.getItem('app-accent-color');
+    const cached = appStorage.getItem('app-accent-color');
     if (cached) {
       const found = ACCENT_COLORS.find((c) => c.name === cached);
       if (found) {
@@ -122,7 +123,7 @@ export function AccentColorSwitcher() {
       if (found) {
         setCurrentAccent(found);
         applyAccentColor(found);
-        localStorage.setItem('app-accent-color', found.name);
+        appStorage.setItem('app-accent-color', found.name);
       }
     }
 
@@ -132,7 +133,7 @@ export function AccentColorSwitcher() {
   const handleSelect = async (accent: AccentColor) => {
     setCurrentAccent(accent);
     applyAccentColor(accent);
-    localStorage.setItem('app-accent-color', accent.name);
+    appStorage.setItem('app-accent-color', accent.name);
     try {
       await api.patch('/users/settings', { accentColor: accent.name });
     } catch (error) {

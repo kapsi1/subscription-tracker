@@ -5,15 +5,18 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/components/auth-provider';
+import { useIsDemoSession } from '@/hooks/use-demo-session';
 import api from '@/lib/api';
+import { isDemoSession } from '@/lib/demo-session';
 import { ChangeEmailSection } from '../_components/ChangeEmailSection';
 import { ChangePasswordSection } from '../_components/ChangePasswordSection';
 import { DeleteAccountSection } from '../_components/DeleteAccountSection';
+import { DemoProfileNotice } from '../_components/DemoProfileNotice';
 import { type ProfileData, ProfileSection } from '../_components/ProfileSection';
 
 export default function ProfilePage() {
   const { t } = useTranslation();
-  const { fetchUser, user } = useAuth();
+  const { fetchUser, user, isDemo } = useAuth();
   const isGoogleAccount = !!user?.googleId;
   const [profile, setProfile] = useState<ProfileData>({
     name: '',
@@ -93,11 +96,17 @@ export default function ProfilePage() {
         <ProfileSection profile={profile} setProfile={setProfile} />
       )}
 
-      {isSectionVisible('password', 'profile') && !isGoogleAccount && <ChangePasswordSection />}
+      {isDemo && <DemoProfileNotice />}
 
-      {isSectionVisible('change-email', 'profile') && !isGoogleAccount && <ChangeEmailSection />}
+      {isSectionVisible('password', 'profile') && !isGoogleAccount && !isDemo && (
+        <ChangePasswordSection />
+      )}
 
-      {isSectionVisible('delete-account', 'profile') && <DeleteAccountSection />}
+      {isSectionVisible('change-email', 'profile') && !isGoogleAccount && !isDemo && (
+        <ChangeEmailSection />
+      )}
+
+      {isSectionVisible('delete-account', 'profile') && !isDemo && <DeleteAccountSection />}
 
       {/* Show Preferences sections when searching in Profile */}
       {searchQuery.trim() && (
@@ -222,7 +231,8 @@ function LocalizationSearchWrapper() {
 
 function EmailNotificationsSearchWrapper() {
   const { settings, handleSettingsChange } = usePreferencesState();
-  const showTestControls = process.env.NODE_ENV !== 'production';
+  const isDemo = useIsDemoSession();
+  const showTestControls = process.env.NODE_ENV !== 'production' && !isDemo;
   const [testEmailLanguage, setTestEmailLanguage] = useState<'en' | 'pl'>('en');
   const [isSendingTestEmail, setIsSendingTestEmail] = useState(false);
 
@@ -265,6 +275,8 @@ function EmailNotificationsSearchWrapper() {
 function ReminderSearchWrapper() {
   const { settings, handleSettingsChange } = usePreferencesState();
   const handleRequestPushPermission = async (): Promise<boolean> => {
+    // Demo: allow choosing push reminders without a browser prompt; nothing is ever sent.
+    if (isDemoSession()) return true;
     try {
       await registerServiceWorker();
       const sub = await subscribeToPush();
@@ -285,7 +297,8 @@ function ReminderSearchWrapper() {
 
 function BudgetSearchWrapper() {
   const { settings, handleSettingsChange } = usePreferencesState();
-  const showTestControls = process.env.NODE_ENV !== 'production';
+  const isDemo = useIsDemoSession();
+  const showTestControls = process.env.NODE_ENV !== 'production' && !isDemo;
   return (
     <BudgetSection
       monthlyBudget={settings.monthlyBudget}

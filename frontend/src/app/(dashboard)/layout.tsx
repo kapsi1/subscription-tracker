@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/components/auth-provider';
+import { DemoBanner } from '@/components/demo-banner';
 import { ErrorState } from '@/components/error-state'; // Assuming this path
 import { InstallAppButton } from '@/components/install-app-button';
 import { LoadingState } from '@/components/loading-state';
@@ -25,7 +26,7 @@ import api from '@/lib/api';
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isAuthenticated, isLoading, logout, fetchUser } = useAuth();
+  const { user, isAuthenticated, isLoading, isDemo, logout, fetchUser } = useAuth();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -163,6 +164,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // 4. Authenticated UI
   return (
     <div className="min-h-screen bg-premium-pattern flex flex-col">
+      <DemoBanner />
       <header className="sticky flex justify-center top-0 z-50 w-full border-b bg-card shadow-sm">
         <div className="flex h-16 min-w-0 items-center gap-2 px-4 sm:px-6 md:gap-4 w-full max-w-[1055px]">
           <Link href="/dashboard" className="flex items-center gap-2 shrink-0">
@@ -261,7 +263,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">{user?.name}</p>
-                    <p className="text-xs leading-none text-muted-foreground">{user?.email}</p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {isDemo ? t('demo.badge') : user?.email}
+                    </p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />

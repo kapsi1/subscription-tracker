@@ -41,6 +41,13 @@ A ready-to-use template for development is at [`backend/.env.example`](../backen
 | `JWT_SECRET` | ✅ | – | Secret used to sign JWT access tokens. |
 | `JWT_EXPIRES_IN` | ⬜ | `1h` | Access token lifetime (e.g. `15m`, `1h`, `7d`). |
 
+### Demo mode
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `DEMO_ENABLED` | ⬜ | `true` | Set to `false` to disable `POST /auth/demo` (the "Try the demo" button then shows an error). |
+| `DEMO_TTL_HOURS` | ⬜ | `24` | Lifetime of a demo user and its access token. An hourly cron deletes older demo users with all their data. |
+
 ### Google OAuth (optional)
 
 | Variable | Required | Default | Description |

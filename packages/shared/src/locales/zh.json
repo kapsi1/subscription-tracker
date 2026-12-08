@@ -522,5 +522,18 @@
   "footer": {
     "madeBy": "由 Kamil Kapsiak 制作。",
     "reportIssue": "点击此处报告问题。"
+  },
+  "demo": {
+    "tryButton": "试用演示",
+    "tryHint": "无需注册账户——使用示例数据体验 SubTracker。",
+    "starting": "正在启动演示…",
+    "startError": "无法启动演示，请重试。",
+    "badge": "演示",
+    "bannerText": "您正在浏览示例数据。关闭此标签页后，所有更改都将丢失。",
+    "createAccount": "创建账户",
+    "end": "结束演示",
+    "userName": "演示用户",
+    "profileTitle": "演示账户",
+    "profileDesc": "演示模式下无法修改密码或邮箱，也无法删除账户。创建免费账户即可保留您的数据。"
   }
 }

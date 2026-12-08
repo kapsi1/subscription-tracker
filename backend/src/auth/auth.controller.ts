@@ -19,6 +19,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { StartDemoDto } from './dto/start-demo.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { GoogleProfile } from './interfaces/google-profile.interface';
 
@@ -64,6 +65,12 @@ export class AuthController {
   @Post('login')
   async login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto);
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post('demo')
+  async startDemo(@Body() dto: StartDemoDto) {
+    return this.authService.startDemo(dto.language ?? 'en');
   }
 
   @HttpCode(HttpStatus.OK)

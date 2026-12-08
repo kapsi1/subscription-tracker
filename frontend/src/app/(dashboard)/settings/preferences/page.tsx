@@ -7,7 +7,9 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/components/auth-provider';
+import { useIsDemoSession } from '@/hooks/use-demo-session';
 import api from '@/lib/api';
+import { isDemoSession } from '@/lib/demo-session';
 import { registerServiceWorker, subscribeToPush } from '@/lib/push';
 import { AppearanceSection } from '../_components/AppearanceSection';
 import { BudgetSection } from '../_components/BudgetSection';
@@ -19,7 +21,8 @@ export default function PreferencesPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { fetchUser } = useAuth();
-  const showTestControls = process.env.NODE_ENV !== 'production';
+  const isDemo = useIsDemoSession();
+  const showTestControls = process.env.NODE_ENV !== 'production' && !isDemo;
   const [settings, setSettings] = useState<Settings>({
     defaultReminders: [],
     emailNotifications: false,
@@ -127,6 +130,8 @@ export default function PreferencesPage() {
   }, [settings, t, queryClient, fetchUser]);
 
   const handleRequestPushPermission = async (): Promise<boolean> => {
+    // Demo: allow choosing push reminders without a browser prompt; nothing is ever sent.
+    if (isDemoSession()) return true;
     try {
       await registerServiceWorker();
       const sub = await subscribeToPush();

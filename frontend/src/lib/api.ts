@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { clearAuthTokens, getAccessToken } from './demo-session';
 
 declare module 'axios' {
   interface InternalAxiosRequestConfig {
@@ -18,7 +19,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+    const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -42,7 +43,7 @@ api.interceptors.response.use(
     ) {
       originalRequest._retry = true;
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('accessToken');
+        clearAuthTokens();
         window.dispatchEvent(new Event('unauthorized'));
       }
     } else if (axios.isAxiosError(error) && !error.response && error.message === 'Network Error') {
